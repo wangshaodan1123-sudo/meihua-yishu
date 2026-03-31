@@ -1,0 +1,50 @@
+/* 全局样式 */
+page {
+  background-color: #F5F0E6;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  color: #735940;
+  font-size: 28rpx;
+}
+
+/* 配色变量 */
+:root {
+  --bg-beige: #F5F0E6;
+  --card-white: #FFFDF7;
+  --accent-brown: #735940;
+  --accent-gold: #C7A666;
+  --subtle-gray: #B3ABA1;
+}
+
+/* 通用卡片 */
+.card {
+  background: #FFFDF7;
+  border-radius: 32rpx;
+  padding: 32rpx;
+}
+
+/* 胶囊标签 */
+.capsule {
+  display: inline-block;
+  font-size: 22rpx;
+  color: #fff;
+  background: #C7A666;
+  padding: 6rpx 16rpx;
+  border-radius: 24rpx;
+}
+
+/* 按钮重置 */
+.btn-primary {
+  background: #735940;
+  color: #fff;
+  border-radius: 24rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  padding: 24rpx 0;
+  text-align: center;
+  width: 100%;
+  border: none;
+}
+
+.btn-primary[disabled] {
+  background: #B3ABA1;
+}

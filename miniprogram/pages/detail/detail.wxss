@@ -1,0 +1,55 @@
+.page { padding: 24rpx 32rpx; }
+
+.info-header { display: flex; align-items: center; gap: 12rpx; }
+.source { font-size: 24rpx; color: #B3ABA1; flex: 1; }
+.date { font-size: 22rpx; color: #B3ABA1; }
+
+/* 三卦 */
+.triple-gua { display: flex; gap: 16rpx; padding: 28rpx; margin-top: 20rpx; }
+.gua-card {
+  flex: 1; text-align: center; padding: 24rpx 4rpx;
+  background: #F5F0E6; border-radius: 28rpx;
+}
+.gua-title { font-size: 22rpx; color: #B3ABA1; display: block; }
+.gua-name { font-size: 28rpx; font-weight: bold; display: block; margin: 8rpx 0; }
+.gua-sub { font-size: 20rpx; color: rgba(115, 89, 64, 0.6); display: block; margin-top: 4rpx; }
+
+.yao-lines { display: flex; flex-direction: column-reverse; align-items: center; gap: 8rpx; margin: 12rpx 0; }
+.yao-line-row { display: flex; align-items: center; justify-content: center; width: 96rpx; height: 10rpx; }
+.yang-line { width: 96rpx; height: 10rpx; border-radius: 4rpx; }
+.yin-left, .yin-right { width: 42rpx; height: 10rpx; border-radius: 4rpx; }
+.yin-gap { width: 8rpx; }
+
+/* 动爻 */
+.changing-info { display: flex; align-items: center; gap: 12rpx; padding: 16rpx 32rpx; margin-top: 16rpx; }
+.dot { width: 12rpx; height: 12rpx; border-radius: 50%; background: #C7A666; }
+
+/* AI */
+.ai-section { margin-top: 16rpx; padding: 32rpx; }
+.ai-header { font-size: 28rpx; font-weight: 500; margin-bottom: 20rpx; }
+.ai-empty { font-size: 26rpx; color: #B3ABA1; padding: 16rpx 0; }
+
+.chat-msg { margin-bottom: 20rpx; }
+.msg-user { display: flex; justify-content: flex-end; }
+.msg-user text {
+  background: #735940; color: #fff; padding: 24rpx;
+  border-radius: 28rpx; font-size: 28rpx; max-width: 80%;
+}
+.msg-ai { padding: 28rpx; background: #FFFDF7; border-radius: 28rpx; }
+.msg-ai text { font-size: 28rpx; color: rgba(115, 89, 64, 0.85); line-height: 1.8; }
+
+.ai-loading { padding: 16rpx; font-size: 26rpx; color: #B3ABA1; }
+.ai-error { padding: 16rpx; font-size: 24rpx; color: #e74c3c; }
+
+.followup-row { display: flex; gap: 16rpx; margin-top: 20rpx; }
+.followup-input {
+  flex: 1; font-size: 28rpx; padding: 24rpx;
+  background: #FFFDF7; border-radius: 24rpx;
+  border: 2rpx solid rgba(199, 166, 102, 0.4);
+}
+.followup-btn {
+  width: 64rpx; height: 64rpx; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #B3ABA1; color: #fff; font-size: 32rpx;
+}
+.followup-btn.active { background: #735940; }

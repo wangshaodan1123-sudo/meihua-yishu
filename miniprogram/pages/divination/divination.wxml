@@ -1,0 +1,172 @@
+<!-- 起卦主页面 -->
+<view class="page">
+  <!-- Tab 切换栏 -->
+  <view class="tab-bar">
+    <view
+      wx:for="{{tabs}}" wx:key="key"
+      class="tab-item {{selectedTab === item.key ? 'active' : ''}}"
+      bindtap="switchTab" data-tab="{{item.key}}"
+    >
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+
+  <!-- 时间起卦 -->
+  <view wx:if="{{selectedTab === 'time'}}" class="card input-card">
+    <view class="sub-tabs">
+      <view class="sub-tab {{useCurrentTime ? 'active' : ''}}" bindtap="toggleTimeMode" data-mode="current">当前时间起卦</view>
+      <view class="sub-tab {{!useCurrentTime ? 'active' : ''}}" bindtap="toggleTimeMode" data-mode="custom">自选时间</view>
+    </view>
+    <view wx:if="{{useCurrentTime}}" class="time-display">
+      <text class="time-icon">🕐</text>
+      <text class="time-text">{{currentTimeStr}}</text>
+      <text class="time-hint">将以当前时间起卦</text>
+    </view>
+    <view wx:else class="time-picker-wrap">
+      <picker mode="time" value="{{customTime}}" bindchange="onTimeChange">
+        <view class="picker-btn">选择时间：{{customTime}}</view>
+      </picker>
+    </view>
+    <button class="btn-primary" bindtap="doTimeDivine" disabled="{{animating}}">
+      {{animating ? '起卦中...' : '起卦'}}
+    </button>
+  </view>
+
+  <!-- 数字起卦 -->
+  <view wx:if="{{selectedTab === 'number'}}" class="card input-card">
+    <view class="card-header">
+      <text class="card-title">数字起卦</text>
+      <text class="card-hint">输入4位数字</text>
+    </view>
+    <input class="number-input" type="number" maxlength="4"
+      placeholder="例如 1234" value="{{inputDigits}}"
+      bindinput="onDigitsInput" />
+    <button class="btn-primary" bindtap="doNumberDivine"
+      disabled="{{inputDigits.length !== 4}}">起卦</button>
+  </view>
+
+  <!-- 硬币起卦 -->
+  <view wx:if="{{selectedTab === 'coin'}}" class="card input-card">
+    <view class="card-header">
+      <text class="card-title">硬币起卦</text>
+      <text class="card-hint">从初爻到六爻</text>
+    </view>
+    <!-- 六爻状态 -->
+    <view class="yao-list">
+      <view wx:for="{{yaoDisplayList}}" wx:key="index"
+        class="yao-row {{item.isCurrent ? 'current' : ''}}">
+        <text class="yao-label">第{{item.pos}}爻</text>
+        <block wx:if="{{item.result}}">
+          <text class="yao-emoji">{{item.result.emoji}}</text>
+          <text class="yao-name">{{item.result.name}}</text>
+          <text class="yao-line">{{item.result.isYang ? '—' : '- -'}}</text>
+          <text wx:if="{{item.result.isChanging}}" class="yao-dong">动</text>
+        </block>
+        <text wx:elif="{{item.isCurrent}}" class="yao-waiting">← 请选择</text>
+        <text wx:else class="yao-pending">等待中</text>
+      </view>
+    </view>
+    <!-- 选择按钮 -->
+    <view wx:if="{{currentCoinYao < 6}}" class="coin-options">
+      <text class="coin-hint">第 {{currentCoinYao + 1}} 爻 — 选择结果</text>
+      <view class="coin-grid">
+        <view wx:for="{{coinOptions}}" wx:key="type"
+          class="coin-btn" bindtap="selectCoin" data-type="{{item.type}}">
+          <text class="coin-emoji">{{item.emoji}}</text>
+          <text class="coin-name">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="coin-actions">
+      <button class="btn-reset" bindtap="resetCoins">重置</button>
+      <button class="btn-primary btn-half" bindtap="doCoinDivine"
+        disabled="{{currentCoinYao < 6}}">起卦</button>
+    </view>
+  </view>
+
+  <!-- 卦象结果 -->
+  <view wx:if="{{showResult}}" class="result-section" animation="{{resultAnim}}">
+    <!-- 来源 + 保存 -->
+    <view class="result-header">
+      <text class="source-tag">{{divinationSource}}</text>
+      <view class="save-btn" bindtap="toggleSave">
+        <text class="{{isSaved ? 'saved-icon' : 'unsaved-icon'}}">{{isSaved ? '🔖' : '🏷️'}}</text>
+      </view>
+    </view>
+
+    <!-- 三卦并排 -->
+    <view class="triple-gua card">
+      <view class="gua-card" wx:for="{{tripleGua}}" wx:key="title">
+        <text class="gua-title">{{item.title}}</text>
+        <text class="gua-name" style="color: {{item.color}}">{{item.name}}</text>
+        <!-- 六爻图 -->
+        <view class="yao-lines">
+          <view wx:for="{{item.lines}}" wx:for-item="line" wx:for-index="lineIdx" wx:key="lineIdx"
+            class="yao-line-row">
+            <block wx:if="{{line.isYang}}">
+              <view class="yang-line" style="background: {{line.color}}"></view>
+            </block>
+            <block wx:else>
+              <view class="yin-line-left" style="background: {{line.color}}"></view>
+              <view class="yin-gap"></view>
+              <view class="yin-line-right" style="background: {{line.color}}"></view>
+            </block>
+          </view>
+        </view>
+        <text class="gua-info">{{item.upperSymbol}}{{item.upperName}}</text>
+        <text class="gua-info">{{item.lowerSymbol}}{{item.lowerName}}</text>
+      </view>
+    </view>
+
+    <!-- 动爻 -->
+    <view wx:if="{{changingText}}" class="changing-info card">
+      <view class="dot"></view>
+      <text>{{changingText}}</text>
+    </view>
+
+    <!-- AI 解卦 -->
+    <view class="ai-section card">
+      <!-- 首次提问 -->
+      <view wx:if="{{!showChat}}" class="ai-input-row">
+        <view class="ai-input-wrap">
+          <text class="ai-icon">❓</text>
+          <input class="ai-input" placeholder="想问的问题是什么？"
+            value="{{questionText}}" bindinput="onQuestionInput" />
+        </view>
+        <button class="ai-send-btn" bindtap="doFirstAsk" disabled="{{aiLoading}}">
+          <text wx:if="{{aiLoading}}">...</text>
+          <text wx:else>✨</text>
+        </button>
+      </view>
+
+      <!-- 对话历史 -->
+      <block wx:if="{{showChat}}">
+        <view wx:for="{{chatHistory}}" wx:key="index" class="chat-msg">
+          <view wx:if="{{item.role === 'user'}}" class="msg-user">
+            <text>{{item.content}}</text>
+          </view>
+          <view wx:else class="msg-ai">
+            <view class="ai-label"><text>✨ AI 解卦</text></view>
+            <text class="ai-text">{{item.content}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{aiLoading}}" class="ai-loading">
+          <text>思考中...</text>
+        </view>
+
+        <!-- 追问 -->
+        <view class="followup-row">
+          <input class="followup-input" placeholder="继续追问..."
+            value="{{followUpText}}" bindinput="onFollowUpInput" />
+          <view class="followup-btn {{followUpText && !aiLoading ? 'active' : ''}}"
+            bindtap="doFollowUp">
+            <text>↑</text>
+          </view>
+        </view>
+      </block>
+
+      <view wx:if="{{aiError}}" class="ai-error">❌ {{aiError}}</view>
+    </view>
+  </view>
+</view>

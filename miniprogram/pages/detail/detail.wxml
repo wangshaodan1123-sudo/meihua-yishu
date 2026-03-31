@@ -1,0 +1,76 @@
+<!-- 卦象详情页 -->
+<view class="page">
+  <!-- 顶部信息 -->
+  <view class="card info-header">
+    <text class="capsule">{{record.type}}</text>
+    <text class="source">{{record.source}}</text>
+    <text class="date">{{record.dateFormatted}}</text>
+  </view>
+
+  <!-- 三卦并排 -->
+  <view class="card triple-gua">
+    <view class="gua-card" wx:for="{{tripleGua}}" wx:key="title">
+      <text class="gua-title">{{item.title}}</text>
+      <text class="gua-name" style="color: {{item.color}}">{{item.name}}</text>
+      <view class="yao-lines">
+        <view wx:for="{{item.lines}}" wx:for-item="line" wx:for-index="li" wx:key="li"
+          class="yao-line-row">
+          <block wx:if="{{line.isYang}}">
+            <view class="yang-line" style="background: {{item.color}}"></view>
+          </block>
+          <block wx:else>
+            <view class="yin-left" style="background: {{item.color}}"></view>
+            <view class="yin-gap"></view>
+            <view class="yin-right" style="background: {{item.color}}"></view>
+          </block>
+        </view>
+      </view>
+      <text class="gua-sub">{{item.upperSymbol}}{{item.upperName}}</text>
+      <text class="gua-sub">{{item.lowerSymbol}}{{item.lowerName}}</text>
+    </view>
+  </view>
+
+  <!-- 动爻 -->
+  <view wx:if="{{changingText}}" class="card changing-info">
+    <view class="dot"></view>
+    <text>{{changingText}}</text>
+  </view>
+
+  <!-- AI 对话 -->
+  <view class="card ai-section">
+    <view class="ai-header">
+      <text>✨ AI 解卦</text>
+    </view>
+
+    <view wx:if="{{record.chatHistory.length === 0 && !showInput}}" class="ai-empty">
+      <text>暂无 AI 解卦记录</text>
+    </view>
+
+    <view wx:for="{{record.chatHistory}}" wx:key="index" class="chat-msg">
+      <view wx:if="{{item.role === 'user'}}" class="msg-user">
+        <text>{{item.content}}</text>
+      </view>
+      <view wx:else class="msg-ai">
+        <text>{{item.content}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{aiLoading}}" class="ai-loading">
+      <text>思考中...</text>
+    </view>
+
+    <view wx:if="{{aiError}}" class="ai-error">
+      <text>❌ {{aiError}}</text>
+    </view>
+
+    <!-- 追问输入 -->
+    <view class="followup-row">
+      <input class="followup-input" placeholder="继续追问..."
+        value="{{followUpText}}" bindinput="onFollowUpInput" />
+      <view class="followup-btn {{followUpText && !aiLoading ? 'active' : ''}}"
+        bindtap="doFollowUp">
+        <text>↑</text>
+      </view>
+    </view>
+  </view>
+</view>

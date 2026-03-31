@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>梅花易数</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #F5F0E6; --card: #FFFDF7; --brown: #735940; --gold: #C7A666;
+  --gray: #B3ABA1; --brown-light: rgba(115,89,64,0.7);
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  background: var(--bg); color: var(--brown); max-width: 480px; margin: 0 auto;
+  min-height: 100vh; padding-bottom: 80px; overflow-x: hidden;
+}
+
+/* Tab Bar */
+.tab-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; display: flex; background: var(--card);
+  border-top: 1px solid rgba(0,0,0,0.05); z-index: 100; padding: 6px 0 env(safe-area-inset-bottom);
+}
+.tab-bar-item {
+  flex: 1; text-align: center; padding: 8px 0; cursor: pointer; transition: .2s;
+  font-size: 11px; color: var(--gray);
+}
+.tab-bar-item.active { color: var(--brown); }
+.tab-bar-item .icon { font-size: 22px; display: block; margin-bottom: 2px; }
+
+/* Pages */
+.page { display: none; padding: 16px; }
+.page.active { display: block; }
+
+/* Cards */
+.card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+.capsule {
+  display: inline-block; font-size: 11px; color: #fff; background: var(--gold);
+  padding: 3px 8px; border-radius: 12px;
+}
+
+/* Nav */
+.nav-bar {
+  text-align: center; font-size: 17px; font-weight: 600; padding: 12px 16px;
+  background: var(--bg); position: sticky; top: 0; z-index: 50;
+}
+
+/* Buttons */
+.btn {
+  width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px;
+  font-weight: 600; cursor: pointer; transition: .2s;
+}
+.btn-primary { background: var(--brown); color: #fff; }
+.btn-primary:disabled { background: var(--gray); }
+.btn-secondary { background: var(--bg); color: var(--gray); }
+
+/* Tab switcher */
+.switcher {
+  display: flex; gap: 4px; background: var(--card); border-radius: 14px; padding: 4px;
+  margin-bottom: 12px;
+}
+.switcher-item {
+  flex: 1; text-align: center; padding: 10px 0; font-size: 13px; font-weight: 500;
+  border-radius: 12px; cursor: pointer; transition: .2s; color: var(--brown);
+}
+.switcher-item.active { background: var(--brown); color: #fff; }
+
+/* Time display */
+.time-display { text-align: center; padding: 20px 0; }
+.time-icon { font-size: 28px; display: block; margin-bottom: 8px; }
+.time-text { font-size: 36px; font-weight: 500; font-family: monospace; display: block; }
+.time-hint { font-size: 12px; color: var(--gray); display: block; margin-top: 6px; }
+
+/* Number input */
+.number-input {
+  width: 100%; font-size: 28px; font-weight: 500; font-family: monospace;
+  text-align: center; padding: 14px; background: var(--bg); border: none;
+  border-radius: 14px; outline: none; margin-bottom: 12px;
+}
+
+/* Coin */
+.yao-list { margin-bottom: 12px; }
+.yao-row {
+  display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px;
+  font-size: 13px;
+}
+.yao-row.current { background: rgba(199,166,102,0.08); }
+.yao-label { width: 48px; font-weight: 500; }
+.yao-dong { font-size: 9px; color: #fff; background: var(--gold); padding: 2px 5px; border-radius: 8px; }
+.coin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.coin-btn {
+  text-align: center; padding: 10px; background: var(--bg); border-radius: 12px;
+  cursor: pointer; border: none; font-size: 14px;
+}
+.coin-btn:active { opacity: 0.7; }
+.coin-emoji { display: block; font-size: 16px; }
+.coin-name { font-size: 12px; font-weight: 500; color: var(--brown); }
+.coin-actions { display: flex; gap: 12px; }
+.coin-actions .btn { flex: 1; }
+
+/* Triple Gua */
+.triple-gua { display: flex; gap: 8px; padding: 14px; }
+.gua-card {
+  flex: 1; text-align: center; padding: 12px 2px; background: var(--bg); border-radius: 14px;
+}
+.gua-title { font-size: 11px; color: var(--gray); display: block; }
+.gua-name { font-size: 14px; font-weight: bold; display: block; margin: 4px 0; }
+.gua-info { font-size: 10px; color: rgba(115,89,64,0.6); display: block; margin-top: 2px; }
+.yao-lines { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 8px 0; }
+.yao-line-row { display: flex; align-items: center; justify-content: center; gap: 4px; width: 48px; height: 5px; }
+.yang-line { width: 48px; height: 5px; border-radius: 2px; }
+.yin-half { width: 22px; height: 5px; border-radius: 2px; }
+
+/* Changing */
+.changing-info { display: flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: 13px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+
+/* AI */
+.ai-section { margin-top: 12px; }
+.ai-input-row { display: flex; gap: 8px; }
+.ai-input-wrap {
+  flex: 1; display: flex; align-items: center; gap: 6px; padding: 12px;
+  background: var(--card); border-radius: 14px; border: 1.5px solid rgba(199,166,102,0.5);
+}
+.ai-input-wrap input { flex: 1; border: none; outline: none; font-size: 14px; background: transparent; }
+.ai-send-btn {
+  width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--brown), var(--gold));
+  border-radius: 14px; color: #fff; font-size: 18px; border: none; cursor: pointer;
+}
+.chat-msg { margin-bottom: 10px; }
+.msg-user { display: flex; justify-content: flex-end; }
+.msg-user span {
+  background: var(--brown); color: #fff; padding: 12px; border-radius: 14px;
+  font-size: 14px; max-width: 80%; word-break: break-word;
+}
+.msg-ai {
+  padding: 14px; background: var(--card); border-radius: 14px;
+  font-size: 14px; color: rgba(115,89,64,0.85); line-height: 1.8; white-space: pre-wrap;
+}
+.ai-label { font-size: 12px; font-weight: 500; margin-bottom: 6px; color: var(--brown); }
+.ai-loading { padding: 8px; font-size: 13px; color: var(--gray); }
+.ai-error { padding: 8px; font-size: 12px; color: #e74c3c; }
+.followup-row { display: flex; gap: 8px; margin-top: 10px; }
+.followup-input {
+  flex: 1; font-size: 14px; padding: 12px; background: var(--card);
+  border-radius: 12px; border: 1.5px solid rgba(199,166,102,0.4); outline: none;
+}
+.followup-btn {
+  width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; background: var(--gray); color: #fff; font-size: 18px;
+  border: none; cursor: pointer; transition: .2s;
+}
+.followup-btn.active { background: var(--brown); }
+
+/* Result header */
+.result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.source-tag { font-size: 11px; color: var(--gray); background: var(--bg); padding: 4px 10px; border-radius: 12px; }
+.save-btn { font-size: 20px; cursor: pointer; }
+
+/* Profile */
+.profile-card { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  width: 60px; height: 60px; border-radius: 50%; background: rgba(199,166,102,0.3);
+  display: flex; align-items: center; justify-content: center; font-size: 28px;
+}
+.profile-info { flex: 1; }
+.nickname { font-size: 18px; font-weight: 600; display: block; }
+.record-count { font-size: 13px; color: var(--gray); display: block; margin-top: 4px; }
+.edit-btn { font-size: 22px; cursor: pointer; }
+
+/* Filter */
+.filter-bar { display: flex; gap: 4px; padding: 4px; }
+.filter-btn {
+  flex: 1; text-align: center; padding: 8px 0; font-size: 12px; font-weight: 500;
+  border-radius: 10px; cursor: pointer; color: var(--brown); background: transparent;
+  border: none; transition: .2s;
+}
+.filter-btn.active { background: var(--brown); color: #fff; }
+
+/* Record list */
+.empty { text-align: center; padding: 40px 0; }
+.empty-icon { font-size: 32px; display: block; opacity: 0.5; }
+.empty-text { font-size: 14px; color: var(--gray); display: block; margin-top: 8px; }
+.record-card { cursor: pointer; }
+.record-card:active { opacity: 0.8; }
+.record-header { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.record-source { font-size: 12px; color: var(--gray); flex: 1; }
+.record-date { font-size: 11px; color: var(--gray); }
+.record-delete { font-size: 11px; color: #e74c3c; cursor: pointer; margin-left: 4px; }
+
+/* Mini triple */
+.mini-triple { display: flex; gap: 6px; }
+.mini-gua { flex: 1; text-align: center; padding: 10px 4px; background: var(--bg); border-radius: 12px; }
+.mini-title { font-size: 10px; color: var(--gray); display: block; }
+.mini-name { font-size: 13px; font-weight: bold; display: block; margin: 4px 0; }
+.mini-info { font-size: 11px; color: var(--gray); display: block; margin-top: 4px; }
+.mini-lines { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 6px 0; }
+.mini-line-row { display: flex; align-items: center; justify-content: center; gap: 3px; width: 36px; height: 3.5px; }
+.mini-yang { width: 36px; height: 3.5px; border-radius: 1.5px; }
+.mini-yin { width: 16.5px; height: 3.5px; border-radius: 1.5px; }
+
+/* Detail page */
+.detail-back { position: absolute; left: 16px; top: 12px; font-size: 20px; cursor: pointer; }
+.detail-nav { position: relative; }
+
+/* Time picker */
+.time-picker { width: 100%; padding: 10px; font-size: 16px; border: none; background: var(--bg); border-radius: 12px; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ========== 起卦页 ========== -->
+<div id="page-divination" class="page active">
+  <div class="nav-bar">每日一卦</div>
+
+  <!-- 起卦方式切换 -->
+  <div class="switcher" id="divineTabBar"></div>
+
+  <!-- 时间起卦 -->
+  <div id="panel-time" class="card">
+    <div class="switcher" style="margin-bottom:12px">
+      <div class="switcher-item active" onclick="toggleTimeMode(true)">当前时间</div>
+      <div class="switcher-item" onclick="toggleTimeMode(false)">自选时间</div>
+    </div>
+    <div id="currentTimeView" class="time-display">
+      <span class="time-icon">🕐</span>
+      <span class="time-text" id="currentTimeText">--:--</span>
+      <span class="time-hint">将以当前时间起卦</span>
+    </div>
+    <div id="customTimeView" style="display:none;padding:12px 0">
+      <input type="time" class="time-picker" id="customTimeInput" value="12:00">
+    </div>
+    <button class="btn btn-primary" onclick="doTimeDivine()">起卦</button>
+  </div>
+
+  <!-- 数字起卦 -->
+  <div id="panel-number" class="card" style="display:none">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+      <span style="font-size:15px;font-weight:600">数字起卦</span>
+      <span style="font-size:12px;color:var(--gray)">输入4位数字</span>
+    </div>
+    <input class="number-input" id="numberInput" type="tel" maxlength="4" placeholder="例如 1234" oninput="onDigitsInput(this)">
+    <button class="btn btn-primary" id="numberBtn" onclick="doNumberDivine()" disabled>起卦</button>
+  </div>
+
+  <!-- 硬币起卦 -->
+  <div id="panel-coin" class="card" style="display:none">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+      <span style="font-size:15px;font-weight:600">硬币起卦</span>
+      <span style="font-size:12px;color:var(--gray)">从初爻到六爻</span>
+    </div>
+    <div class="yao-list" id="coinYaoList"></div>
+    <div id="coinOptionsArea"></div>
+    <div class="coin-actions">
+      <button class="btn btn-secondary" onclick="resetCoins()">重置</button>
+      <button class="btn btn-primary" id="coinDivineBtn" onclick="doCoinDivine()" disabled>起卦</button>
+    </div>
+  </div>
+
+  <!-- 卦象结果 -->
+  <div id="resultSection" style="display:none"></div>
+</div>
+
+<!-- ========== 我的页 ========== -->
+<div id="page-profile" class="page">
+  <div class="nav-bar">我的</div>
+  <div id="profileContent"></div>
+</div>
+
+<!-- ========== 详情页 ========== -->
+<div id="page-detail" class="page">
+  <div class="nav-bar detail-nav">
+    <span class="detail-back" onclick="goBack()">‹</span>
+    <span id="detailTitle">卦象详情</span>
+  </div>
+  <div id="detailContent"></div>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <div class="tab-bar-item active" onclick="switchPage('divination')">
+    <span class="icon">✨</span>起卦
+  </div>
+  <div class="tab-bar-item" onclick="switchPage('profile')">
+    <span class="icon">👤</span>我的
+  </div>
+</div>
+
+<script>
+</script>
+<script src="app.js"></script>
+<script src="ui.js"></script>
+<script src="profile.js"></script>
+</body>
+</html>

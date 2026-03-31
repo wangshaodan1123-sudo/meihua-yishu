@@ -1,0 +1,65 @@
+<!-- 我的页面 -->
+<view class="page">
+  <!-- 头像昵称卡片 -->
+  <view class="card profile-card">
+    <image wx:if="{{profile.avatarUrl}}" class="avatar" src="{{profile.avatarUrl}}" mode="aspectFill" />
+    <view wx:else class="avatar-placeholder">
+      <text>👤</text>
+    </view>
+    <view class="profile-info">
+      <text class="nickname">{{profile.nickname}}</text>
+      <text class="record-count">共 {{records.length}} 条卦象记录</text>
+    </view>
+    <view class="edit-btn" bindtap="editProfile">✏️</view>
+  </view>
+
+  <!-- 筛选栏 -->
+  <view class="filter-bar card">
+    <view class="filter-btn {{!filterType ? 'active' : ''}}"
+      bindtap="setFilter" data-type="">全部</view>
+    <view class="filter-btn {{filterType === '时间起卦' ? 'active' : ''}}"
+      bindtap="setFilter" data-type="时间起卦">时间起卦</view>
+    <view class="filter-btn {{filterType === '数字起卦' ? 'active' : ''}}"
+      bindtap="setFilter" data-type="数字起卦">数字起卦</view>
+    <view class="filter-btn {{filterType === '硬币起卦' ? 'active' : ''}}"
+      bindtap="setFilter" data-type="硬币起卦">硬币起卦</view>
+  </view>
+
+  <!-- 历史记录 -->
+  <view wx:if="{{filteredRecords.length === 0}}" class="empty">
+    <text class="empty-icon">📭</text>
+    <text class="empty-text">暂无记录</text>
+  </view>
+
+  <view wx:for="{{filteredRecords}}" wx:key="id" class="record-card card"
+    bindtap="goDetail" data-id="{{item.id}}"
+    bindlongpress="onLongPress" data-index="{{index}}">
+    <!-- 顶部信息 -->
+    <view class="record-header">
+      <text class="capsule">{{item.type}}</text>
+      <text class="record-source">{{item.source}}</text>
+      <text class="record-date">{{item.dateFormatted}}</text>
+    </view>
+    <!-- 三卦并排（紧凑版） -->
+    <view class="mini-triple">
+      <view class="mini-gua" wx:for="{{item.tripleDisplay}}" wx:for-item="gua" wx:key="title">
+        <text class="mini-title">{{gua.title}}</text>
+        <text class="mini-name" style="color: {{gua.color}}">{{gua.name}}</text>
+        <view class="mini-lines">
+          <view wx:for="{{gua.lines}}" wx:for-item="line" wx:for-index="li" wx:key="li"
+            class="mini-line-row">
+            <block wx:if="{{line.isYang}}">
+              <view class="mini-yang" style="background: {{gua.color}}"></view>
+            </block>
+            <block wx:else>
+              <view class="mini-yin" style="background: {{gua.color}}"></view>
+              <view class="mini-yin-gap"></view>
+              <view class="mini-yin" style="background: {{gua.color}}"></view>
+            </block>
+          </view>
+        </view>
+        <text class="mini-info">{{gua.upperSymbol}}{{gua.lowerSymbol}}</text>
+      </view>
+    </view>
+  </view>
+</view>

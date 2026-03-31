@@ -1,0 +1,35 @@
+{
+  "pages": [
+    "pages/divination/divination",
+    "pages/profile/profile",
+    "pages/detail/detail"
+  ],
+  "tabBar": {
+    "color": "#B3ABA1",
+    "selectedColor": "#735940",
+    "backgroundColor": "#FFFDF7",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/divination/divination",
+        "text": "起卦",
+        "iconPath": "images/tab_divine.png",
+        "selectedIconPath": "images/tab_divine_active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "images/tab_profile.png",
+        "selectedIconPath": "images/tab_profile_active.png"
+      }
+    ]
+  },
+  "window": {
+    "navigationBarBackgroundColor": "#F5F0E6",
+    "navigationBarTitleText": "梅花易数",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F5F0E6"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
